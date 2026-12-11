@@ -1,3 +1,5 @@
+local t = require "test.testutil"
+require("test.helpers").configure()
 local health = require "test-toggle.health"
 
 local function capture_health()
@@ -24,26 +26,26 @@ local function has_report(reports, level, fragment)
     return false
 end
 
-describe("test-toggle health", function()
+t.describe("test-toggle health", function()
     local original_health
 
-    before_each(function()
+    t.before_each(function()
         original_health = vim.health
     end)
 
-    after_each(function()
+    t.after_each(function()
         vim.health = original_health
     end)
 
-    it("reports runtime APIs and dependency-free operation", function()
+    t.it("reports runtime APIs and dependency-free operation", function()
         local captured, reports = capture_health()
         vim.health = captured
 
         health.check()
 
-        assert.truthy(has_report(reports, "start", "test-toggle.nvim"))
-        assert.truthy(has_report(reports, "ok", "Neovim 0.11"))
-        assert.truthy(has_report(reports, "ok", "vim.fs.normalize"))
-        assert.truthy(has_report(reports, "ok", "No third-party"))
+        t.ok(has_report(reports, "start", "test-toggle.nvim"))
+        t.ok(has_report(reports, "ok", "Neovim 0.13"))
+        t.ok(has_report(reports, "ok", "vim.fs.normalize"))
+        t.ok(has_report(reports, "ok", "No third-party"))
     end)
 end)

@@ -1,4 +1,6 @@
-local h = require "tests.helpers"
+local t = require "test.testutil"
+local h = require "test.helpers"
+h.configure()
 local toggle = require "test-toggle"
 
 local root = h.work "project with spaces"
@@ -56,22 +58,22 @@ local cases = {
     },
 }
 
-describe("test-toggle presets", function()
+t.describe("test-toggle presets", function()
     for _, case in ipairs(cases) do
-        it("resolves " .. case[1], function()
+        t.it("resolves " .. case[1], function()
             local source = vim.fs.joinpath(root, case[3])
             local expected = vim.fs.normalize(vim.fs.joinpath(root, case[4]))
             local actual, err = toggle.resolve(source, case[2])
-            assert.is_nil(err)
-            assert.equal(expected, actual)
+            t.eq(nil, err)
+            t.eq(expected, actual)
         end)
     end
 
-    it("does not treat Java integration tests as unit tests", function()
+    t.it("does not treat Java integration tests as unit tests", function()
         local target = toggle.resolve(
             vim.fs.joinpath(root, "src/integrationTest/java/WidgetTest.java"),
             "java"
         )
-        assert.is_nil(target)
+        t.eq(nil, target)
     end)
 end)

@@ -14,7 +14,7 @@ CONTENTS                                                     *test-toggle*
 ==============================================================================
 1. Requirements                         *test-toggle-requirements*
 
-Neovim 0.11 or newer is required. There are no third-party runtime
+Neovim 0.13 or newer is required. There are no third-party runtime
 dependencies.
 
 ==============================================================================
@@ -111,13 +111,10 @@ normalization, buffer-local user commands, and dependency-free operation.
 7. DEVELOPMENT                          *test-toggle-development*
 
 `make check` runs the canonical non-mutating lint, isolated tests, and tracked
-help validation. Stable compatibility commands are:
+help validation on Neovim v0.13.0 with the matching upstream test harness.
+Run a single spec or filter tests by name:
 
-    make test NVIM_VERSION=v0.11.7
-    make test NVIM_VERSION=v0.12.5
-
-Nightly is an additional non-blocking compatibility probe:
-
-    make test NVIM_VERSION=nightly
+    make test TEST_FILE=test/integration_spec.lua
+    make test TEST_FILTER="opens missing targets"
 
 vim:tw=78:ts=8:noet:ft=help:norl:

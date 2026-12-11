@@ -1,4 +1,6 @@
-local h = require "tests.helpers"
+local t = require "test.testutil"
+local h = require "test.helpers"
+h.configure()
 local toggle = require "test-toggle"
 
 local work = h.work "project with spaces"
@@ -11,21 +13,21 @@ local function edit(path, filetype)
     end
 end
 
-describe("test-toggle attachment integration", function()
+t.describe("test-toggle attachment integration", function()
     local original_notify
 
-    before_each(function()
+    t.before_each(function()
         original_notify = vim.notify
         h.reset_buffers()
     end)
 
-    after_each(function()
+    t.after_each(function()
         vim.notify = original_notify
         toggle.setup { filetypes = {} }
         h.reset_buffers()
     end)
 
-    it("opens missing targets with special characters", function()
+    t.it("opens missing targets with special characters", function()
         toggle.setup {
             filetypes = {
                 go = { preset = "go", command = "GoToggleTest" },
@@ -34,14 +36,14 @@ describe("test-toggle attachment integration", function()
         local source = vim.fs.joinpath(work, "pkg/name #percent%[part].go")
         edit(source, "go")
         vim.cmd.GoToggleTest()
-        assert.equal(
+        t.eq(
             vim.fs.joinpath(work, "pkg/name #percent%[part]_test.go"),
             vim.api.nvim_buf_get_name(0)
         )
-        assert.equal(0, vim.fn.filereadable(vim.api.nvim_buf_get_name(0)))
+        t.eq(0, vim.fn.filereadable(vim.api.nvim_buf_get_name(0)))
     end)
 
-    it("opens an existing counterpart", function()
+    t.it("opens an existing counterpart", function()
         toggle.setup {
             filetypes = {
                 lua = { preset = "lua", command = "LuaToggleTest" },
@@ -54,11 +56,11 @@ describe("test-toggle attachment integration", function()
         vim.fn.writefile({ "return true" }, target)
         edit(source, "lua")
         vim.cmd.LuaToggleTest()
-        assert.equal(target, vim.api.nvim_buf_get_name(0))
-        assert.equal(1, vim.fn.filereadable(target))
+        t.eq(target, vim.api.nvim_buf_get_name(0))
+        t.eq(1, vim.fn.filereadable(target))
     end)
 
-    it("inherits globals and supports entry overrides", function()
+    t.it("inherits globals and supports entry overrides", function()
         toggle.setup {
             command = "TestToggle",
             keymap = "<localleader>ot",
@@ -71,25 +73,22 @@ describe("test-toggle attachment integration", function()
         }
         edit(vim.fs.joinpath(work, "local.ts"), "typescript")
         local bufnr = vim.api.nvim_get_current_buf()
-        assert.is_not_nil(vim.api.nvim_buf_get_commands(bufnr, {}).TSToggleTest)
-        assert.is_nil(vim.api.nvim_buf_get_commands(bufnr, {}).TestToggle)
-        assert.equal(
-            1,
-            vim.fn.maparg("<localleader>ot", "n", false, true).buffer
-        )
-        assert.is_nil(vim.api.nvim_get_commands({}).TSToggleTest)
+        t.neq(nil, vim.api.nvim_buf_get_commands(bufnr, {}).TSToggleTest)
+        t.eq(nil, vim.api.nvim_buf_get_commands(bufnr, {}).TestToggle)
+        t.eq(1, vim.fn.maparg("<localleader>ot", "n", false, true).buffer)
+        t.eq(nil, vim.api.nvim_get_commands({}).TSToggleTest)
     end)
 
-    it("keeps mappings opt-in", function()
+    t.it("keeps mappings opt-in", function()
         toggle.setup {
             filetypes = { python = { preset = "python" } },
         }
         edit(vim.fs.joinpath(work, "no-map.py"), "python")
-        assert.is_not_nil(vim.api.nvim_buf_get_commands(0, {}).TestToggle)
-        assert.same({}, vim.fn.maparg("<localleader>ot", "n", false, true))
+        t.neq(nil, vim.api.nvim_buf_get_commands(0, {}).TestToggle)
+        t.eq({}, vim.fn.maparg("<localleader>ot", "n", false, true))
     end)
 
-    it("attaches already loaded buffers", function()
+    t.it("attaches already loaded buffers", function()
         edit(vim.fs.joinpath(work, "already.js"), "javascript")
         local bufnr = vim.api.nvim_get_current_buf()
         toggle.setup {
@@ -100,10 +99,10 @@ describe("test-toggle attachment integration", function()
                 },
             },
         }
-        assert.is_not_nil(vim.api.nvim_buf_get_commands(bufnr, {}).JSToggleTest)
+        t.neq(nil, vim.api.nvim_buf_get_commands(bufnr, {}).JSToggleTest)
     end)
 
-    it("repeated setup replaces owned registrations", function()
+    t.it("repeated setup replaces owned registrations", function()
         edit(vim.fs.joinpath(work, "reattach.js"), "javascript")
         local bufnr = vim.api.nvim_get_current_buf()
         toggle.setup {
@@ -124,12 +123,12 @@ describe("test-toggle attachment integration", function()
             },
         }
         local commands = vim.api.nvim_buf_get_commands(bufnr, {})
-        assert.is_nil(commands.JSToggleTest)
-        assert.is_not_nil(commands.JavaScriptToggleTest)
-        assert.same({}, vim.fn.maparg("<localleader>ot", "n", false, true))
+        t.eq(nil, commands.JSToggleTest)
+        t.neq(nil, commands.JavaScriptToggleTest)
+        t.eq({}, vim.fn.maparg("<localleader>ot", "n", false, true))
     end)
 
-    it("preserves foreign buffer registrations across setup", function()
+    t.it("preserves foreign buffer registrations across setup", function()
         local command_calls = 0
         local command_buf = vim.api.nvim_create_buf(true, false)
         vim.api.nvim_buf_set_name(
@@ -161,38 +160,40 @@ describe("test-toggle attachment integration", function()
         toggle.setup { keymap = "<localleader>ot" }
         toggle.setup { filetypes = {} }
 
-        assert.is_not_nil(
+        t.neq(
+            nil,
             vim.api.nvim_buf_get_commands(command_buf, { builtin = false }).TestToggle
         )
         vim.api.nvim_buf_call(command_buf, function()
             vim.cmd.TestToggle()
         end)
-        assert.equal(1, command_calls)
-        assert.is_nil(
+        t.eq(1, command_calls)
+        t.eq(
+            nil,
             vim.api.nvim_buf_get_commands(mapping_buf, { builtin = false }).TestToggle
         )
         local mapping = vim.api.nvim_buf_call(mapping_buf, function()
             return vim.fn.maparg("<localleader>ot", "n", false, true)
         end)
-        assert.equal("foreign mapping", mapping.desc)
+        t.eq("foreign mapping", mapping.desc)
     end)
 
-    it("does not attach unsupported filetypes", function()
+    t.it("does not attach unsupported filetypes", function()
         toggle.setup {
             filetypes = { go = { preset = "go" } },
         }
         edit(vim.fs.joinpath(work, "README.md"), "markdown")
-        assert.is_nil(vim.api.nvim_buf_get_commands(0, {}).TestToggle)
-        assert.is_false(toggle.attach())
+        t.eq(nil, vim.api.nvim_buf_get_commands(0, {}).TestToggle)
+        t.eq(false, toggle.attach())
     end)
 
-    it("enables built-in filetype defaults", function()
+    t.it("enables built-in filetype defaults", function()
         toggle.setup()
         edit(vim.fs.joinpath(work, "default.tsx"), "typescriptreact")
-        assert.is_not_nil(vim.api.nvim_buf_get_commands(0, {}).TestToggle)
+        t.neq(nil, vim.api.nvim_buf_get_commands(0, {}).TestToggle)
     end)
 
-    it("accepts inline filetype rules", function()
+    t.it("accepts inline filetype rules", function()
         toggle.setup {
             filetypes = {
                 custom = {
@@ -212,24 +213,21 @@ describe("test-toggle attachment integration", function()
         }
         edit(vim.fs.joinpath(work, "custom.impl"), "custom")
         vim.cmd.CustomToggleTest()
-        assert.equal(
-            vim.fs.joinpath(work, "custom.spec"),
-            vim.api.nvim_buf_get_name(0)
-        )
+        t.eq(vim.fs.joinpath(work, "custom.spec"), vim.api.nvim_buf_get_name(0))
     end)
 
-    it("keeps targets independent from the working directory", function()
+    t.it("keeps targets independent from the working directory", function()
         local source = vim.fs.joinpath(work, "cwd.go")
         edit(source)
         local previous = vim.fn.getcwd()
         vim.cmd.cd(vim.fn.fnameescape(h.root()))
         local target, err = toggle.toggle { preset = "go" }
         vim.cmd.cd(vim.fn.fnameescape(previous))
-        assert.is_nil(err)
-        assert.equal(vim.fs.joinpath(work, "cwd_test.go"), target)
+        t.eq(nil, err)
+        t.eq(vim.fs.joinpath(work, "cwd_test.go"), target)
     end)
 
-    it("warns on unmatched commands without changing buffers", function()
+    t.it("warns on unmatched commands without changing buffers", function()
         toggle.setup {
             filetypes = {
                 go = { preset = "go", command = "GoToggleTest" },
@@ -242,13 +240,13 @@ describe("test-toggle attachment integration", function()
             notification = message
         end
         vim.cmd.GoToggleTest()
-        assert.equal(before, vim.api.nvim_get_current_buf())
-        assert.truthy(notification:find("no matching rule", 1, true))
+        t.eq(before, vim.api.nvim_get_current_buf())
+        t.matches("no matching rule", notification, true)
     end)
 
-    it("returns an error for unnamed buffers", function()
+    t.it("returns an error for unnamed buffers", function()
         local target, err = toggle.toggle { preset = "lua" }
-        assert.is_nil(target)
-        assert.equal("current buffer has no file name", err)
+        t.eq(nil, target)
+        t.eq("current buffer has no file name", err)
     end)
 end)

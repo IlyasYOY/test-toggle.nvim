@@ -6,6 +6,14 @@ function M.root(path)
     return path and vim.fs.joinpath(repo, path) or repo
 end
 
+function M.configure()
+    vim.opt.runtimepath:prepend(M.root())
+    vim.g.maplocalleader = ","
+    vim.opt.shadafile = "NONE"
+    vim.opt.swapfile = false
+    vim.opt.undofile = false
+end
+
 function M.work(path)
     local base = vim.env.TEST_TOGGLE_TEST_WORK or M.root ".test-work"
     base = vim.fn.resolve(vim.fn.fnamemodify(base, ":p"))

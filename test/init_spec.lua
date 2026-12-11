@@ -1,12 +1,18 @@
-local h = require "tests.helpers"
+local t = require "test.testutil"
+local h = require "test.helpers"
+h.configure()
 local toggle = require "test-toggle"
 
-describe("test-toggle resolution", function()
-    after_each(function()
+local function has_error(fn, expected)
+    t.matches(expected, t.pcall_err(fn), true)
+end
+
+t.describe("test-toggle resolution", function()
+    t.after_each(function()
         toggle.setup { filetypes = {} }
     end)
 
-    it("registers template and callback rules", function()
+    t.it("registers template and callback rules", function()
         toggle.register("custom", {
             { detect = "([^/]+)%.impl$", template = "%1.spec" },
             {
@@ -17,30 +23,33 @@ describe("test-toggle resolution", function()
             },
         })
         local root = h.work "custom"
-        assert.equal(
+        t.eq(
             vim.fs.joinpath(root, "name.spec"),
             toggle.resolve(vim.fs.joinpath(root, "name.impl"), "custom")
         )
-        assert.equal(
+        t.eq(
             vim.fs.joinpath(root, "name.impl"),
             toggle.resolve(vim.fs.joinpath(root, "name.spec"), "custom")
         )
     end)
 
-    it("returns descriptive errors for unmatched and unnamed paths", function()
-        local target, err = toggle.resolve(h.work "README.md", "go")
-        assert.is_nil(target)
-        assert.truthy(err:find("no matching rule", 1, true))
+    t.it(
+        "returns descriptive errors for unmatched and unnamed paths",
+        function()
+            local target, err = toggle.resolve(h.work "README.md", "go")
+            t.eq(nil, target)
+            t.matches("no matching rule", err, true)
 
-        target, err = toggle.resolve("", "go")
-        assert.is_nil(target)
-        assert.equal("current buffer has no file name", err)
-    end)
+            target, err = toggle.resolve("", "go")
+            t.eq(nil, target)
+            t.eq("current buffer has no file name", err)
+        end
+    )
 
-    it("reports unknown presets and invalid transformations", function()
+    t.it("reports unknown presets and invalid transformations", function()
         local target, err = toggle.resolve(h.work "name.go", "missing")
-        assert.is_nil(target)
-        assert.truthy(err:find("unknown preset", 1, true))
+        t.eq(nil, target)
+        t.matches("unknown preset", err, true)
 
         target, err = toggle.resolve(h.work "name.go", {
             {
@@ -50,8 +59,8 @@ describe("test-toggle resolution", function()
                 end,
             },
         })
-        assert.is_nil(target)
-        assert.truthy(err:find("transform failed", 1, true))
+        t.eq(nil, target)
+        t.matches("transform failed", err, true)
 
         target, err = toggle.resolve(h.work "name.go", {
             {
@@ -61,18 +70,18 @@ describe("test-toggle resolution", function()
                 end,
             },
         })
-        assert.is_nil(target)
-        assert.truthy(err:find("did not change", 1, true))
+        t.eq(nil, target)
+        t.matches("did not change", err, true)
     end)
 
-    it("validates preset and rule schemas", function()
-        assert.has_error(function()
+    t.it("validates preset and rule schemas", function()
+        has_error(function()
             toggle.register("", {})
         end, "preset name")
-        assert.has_error(function()
+        has_error(function()
             toggle.register("empty", {})
         end, "non-empty list")
-        assert.has_error(function()
+        has_error(function()
             toggle.register("broken", {
                 {
                     detect = "%.go$",
@@ -83,14 +92,14 @@ describe("test-toggle resolution", function()
         end, "exactly one")
     end)
 
-    it("validates setup configuration", function()
-        assert.has_error(function()
+    t.it("validates setup configuration", function()
+        has_error(function()
             toggle.setup { command = "" }
         end, "command must be")
-        assert.has_error(function()
+        has_error(function()
             toggle.setup { keymap = true }
         end, "keymap must be")
-        assert.has_error(function()
+        has_error(function()
             toggle.setup { filetypes = {} }
             toggle.setup {
                 filetypes = {
@@ -98,7 +107,7 @@ describe("test-toggle resolution", function()
                 },
             }
         end, "mutually exclusive")
-        assert.has_error(function()
+        has_error(function()
             toggle.setup {
                 filetypes = {
                     go = { preset = "missing" },

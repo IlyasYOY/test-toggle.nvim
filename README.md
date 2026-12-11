@@ -6,25 +6,23 @@ buffer-local command, and an opt-in buffer-local mapping.
 
 ## Requirements
 
-- Neovim 0.11 or newer
+- Neovim 0.13 or newer
 
-No third-party plugins are required at runtime.
+No third-party plugins are required at runtime. For Neovim 0.11 or 0.12,
+pin [v0.1.0](https://github.com/IlyasYOY/test-toggle.nvim/tree/v0.1.0).
 
 Run `:checkhealth test-toggle` to verify the Neovim version and APIs used for
 path normalization and buffer-local command attachment.
 
 ## Installation
 
-With Neovim 0.12 or newer, use the built-in `vim.pack`:
+Use the built-in `vim.pack`:
 
 ```lua
 vim.pack.add {
     "https://github.com/IlyasYOY/test-toggle.nvim",
 }
 ```
-
-Neovim 0.11 users should install the plugin with lazy.nvim or another package
-manager.
 
 With lazy.nvim:
 
@@ -142,14 +140,16 @@ See `:help test-toggle` for the complete setup, rule, preset, and API reference.
 
 ```sh
 make check
-make test NVIM_VERSION=v0.11.7
-make test NVIM_VERSION=v0.12.5
-make test NVIM_VERSION=nightly
+make test TEST_FILE=test/integration_spec.lua
+make test TEST_FILTER="opens missing targets"
 ```
 
 `make check` runs formatting checks, Luacheck, headless Neovim tests, and help
-tag validation.
+tag validation. It downloads Neovim v0.13.0 and the matching upstream test
+harness. To use an already installed v0.13.0, pass `NVIM_VERSION=` and
+`NVIM=/path/to/nvim`.
 
 ## License
 
-MIT. See [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE). The vendored Neovim test helper uses
+[its upstream license](./mk/LICENSE-neovim.txt).

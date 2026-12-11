@@ -2,11 +2,10 @@
 
 ## Project shape
 
-- Support Neovim 0.11 and newer with no third-party runtime dependencies.
+- Support Neovim 0.13 and newer with no third-party runtime dependencies.
 - Public behavior lives in `lua/test-toggle/init.lua`; built-in path rules
   live in `lua/test-toggle/presets.lua`.
-- Preset and resolution specs are colocated as `*_spec.lua`. Buffer
-  attachment and filesystem integration specs stay under `tests/`.
+- Runtime, preset, and integration specs live under `test/`.
 - `setup()` owns the automatic `FileType` attachment lifecycle.
 
 ## Runtime contracts
@@ -26,12 +25,8 @@
 - `make check` is the canonical non-mutating format, lint, help, and test
   command.
 - `make test` runs the isolated module and attachment suites.
-- Before compatibility work is complete, run:
-  - `make test NVIM_VERSION=v0.11.7`
-  - `make test NVIM_VERSION=v0.12.5`
-  - `make test NVIM_VERSION=nightly` as a compatibility probe
-- A selected spec can be passed through
-  `require("tests.runner").run({ files = { ... }, verbose = true })`.
+- The test binary and upstream harness are pinned to Neovim v0.13.0.
+- Run a selected spec with `make test TEST_FILE=test/integration_spec.lua`.
 - Create filesystem fixtures only under ignored `.test-work`; never touch
   real project files or editor state.
 
